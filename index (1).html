@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>موسوعة السلامة في المعامل — مراجعة تفاعلية شاملة</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      background: linear-gradient(180deg, #070c17 0%, var(--bg) 45%, #0f172a 100%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.7;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 24px 18px 64px; }
+    header {
+      background: rgba(17, 24, 39, 0.9);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+    .header-top { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; align-items: center; }
+    h1 { margin: 0 0 6px; font-size: clamp(1.4rem, 3vw, 2.1rem); }
+    .subtitle { margin: 0; color: var(--muted); font-size: 0.96rem; }
+    .progress-box { min-width: 240px; background: var(--surface-2); padding: 12px 16px; border-radius: 14px; border: 1px solid var(--border); }
+    .progress-bar { height: 10px; background: #0b1120; border-radius: 999px; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); transition: width 0.35s ease; }
+
+    .nav-tabs {
+      display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;
+      position: sticky; top: 10px; z-index: 30;
+      background: rgba(11, 17, 32, 0.88); backdrop-filter: blur(10px);
+      padding: 10px; border-radius: 16px; border: 1px solid var(--border);
+    }
+    .tab-btn {
+      background: var(--surface); color: var(--text); border: 1px solid var(--border);
+      padding: 10px 16px; border-radius: 12px; cursor: pointer; font-weight: 700; font-size: 0.94rem;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .tab-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .tab-btn.active { background: var(--accent); border-color: #60a5fa; color: #fff; }
+
+    .panel { display: none; animation: fadeIn 0.28s ease; }
+    .panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .search-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .search-input {
+      flex: 1; min-width: 240px; padding: 12px 16px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: 0.98rem;
+    }
+    .chapter-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      margin-bottom: 12px; overflow: hidden;
+    }
+    .chapter-head {
+      width: 100%; background: transparent; color: var(--text); border: 0;
+      padding: 16px 20px; display: flex; justify-content: space-between; align-items: center;
+      cursor: pointer; font-size: 1.04rem; font-weight: 700; text-align: right;
+    }
+    .chapter-head:hover { background: rgba(255,255,255,0.03); }
+    .chapter-body { display: none; padding: 0 20px 18px; border-top: 1px solid rgba(148,163,184,0.15); }
+    .chapter-card.open .chapter-body { display: block; }
+    .chapter-body ul { margin: 12px 0; padding-right: 20px; }
+    .chapter-body li { margin-bottom: 6px; color: #e2e8f0; }
+    .done-toggle {
+      display: inline-flex; align-items: center; gap: 8px; margin-top: 8px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 600;
+    }
+    .done-toggle.done { background: rgba(16,185,129,0.2); border-color: var(--accent-2); color: #6ee7b7; }
+
+    .filter-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .signs-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+    .sign-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; cursor: pointer; transition: transform 0.18s ease, border-color 0.2s ease;
+      display: flex; flex-direction: column; align-items: center; text-align: center;
+    }
+    .sign-card:hover { transform: translateY(-4px); border-color: #60a5fa; }
+    .sign-frame {
+      width: 100%; height: 132px; background: #ffffff; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; margin-bottom: 10px;
+      box-shadow: inset 0 0 0 1px rgba(15,23,42,0.08);
+    }
+    .sign-title-ar { font-weight: 800; font-size: 0.98rem; margin-bottom: 2px; }
+    .sign-title-en { font-size: 0.8rem; color: var(--muted); }
+    .badge {
+      margin-top: 8px; font-size: 0.74rem; padding: 3px 10px; border-radius: 999px;
+      background: var(--surface-2); color: #cbd5e1; border: 1px solid var(--border);
+    }
+
+    .fc-controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; justify-content: space-between; }
+    .flashcard-wrap { perspective: 1000px; max-width: 720px; margin: 0 auto 16px; }
+    .flashcard {
+      position: relative; min-height: 250px; transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(.2,.8,.2,1); cursor: pointer;
+    }
+    .flashcard.flipped { transform: rotateY(180deg); }
+    .face {
+      position: inset 0; backface-visibility: hidden; background: var(--surface);
+      border: 1px solid var(--border); border-radius: 20px; padding: 28px;
+      display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+      min-height: 250px;
+    }
+    .face.back { transform: rotateY(180deg); background: #132238; border-color: #3b82f6; }
+    .face-tag { font-size: 0.8rem; color: #93c5fd; margin-bottom: 10px; font-weight: 700; }
+    .face-text { font-size: 1.2rem; font-weight: 700; }
+
+    .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    .sim-card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 20px; }
+    .sim-card h3 { margin: 0 0 10px; }
+    .nfpa-diamond {
+      width: 150px; height: 150px; margin: 18px auto; transform: rotate(45deg);
+      display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr;
+      gap: 4px; background: #0f172a; padding: 4px; border-radius: 12px;
+    }
+    .nfpa-cell { display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 1.35rem; color: #0f172a; }
+    .nfpa-cell span { transform: rotate(-45deg); }
+    .nfpa-health { background: #3b82f6; color: #fff; border-top-left-radius: 8px; }
+    .nfpa-fire { background: #ef4444; color: #fff; border-top-right-radius: 8px; }
+    .nfpa-react { background: #facc15; border-bottom-right-radius: 8px; }
+    .nfpa-spec { background: #f8fafc; border-bottom-left-radius: 8px; }
+
+    .quiz-box { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 24px; max-width: 820px; margin: 0 auto; }
+    .opts { display: grid; gap: 10px; margin: 16px 0; }
+    .opt-btn {
+      text-align: right; background: var(--surface-2); color: var(--text);
+      border: 1px solid var(--border); padding: 13px 16px; border-radius: 12px;
+      cursor: pointer; font-size: 0.98rem; font-weight: 600;
+    }
+    .opt-btn.correct { background: rgba(16,185,129,0.22); border-color: #10b981; color: #a7f3d0; }
+    .opt-btn.wrong { background: rgba(239,68,68,0.22); border-color: #ef4444; color: #fecaca; }
+    .explain { background: rgba(59,130,246,0.12); border: 1px solid rgba(59,130,246,0.35); padding: 14px; border-radius: 12px; margin-bottom: 14px; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(2,6,23,0.78); display: none;
+      align-items: center; justify-content: center; padding: 18px; z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 22px;
+      max-width: 520px; width: 100%; padding: 24px; text-align: center;
+    }
+    .modal .sign-frame { height: 190px; margin-bottom: 16px; }
+    .btn-primary { background: var(--accent); color: #fff; border: 0; padding: 10px 18px; border-radius: 12px; cursor: pointer; font-weight: 700; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 10px 16px; border-radius: 12px; cursor: pointer; font-weight: 700; }
+    .pill-select { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 9px 12px; border-radius: 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <div>
+          <h1>موسوعة السلامة في المعامل (Laboratory Safety)</h1>
+          <p class="subtitle">ملخص كامل للشباتر الـ 8 + معرض لافتات ISO/GHS واضح + 26 بطاقة حفظ + 4 محاكيات + اختبار 30 سؤالاً</p>
+        </div>
+        <div class="progress-box">
+          <div style="display:flex;justify-content:space-between;font-size:0.9rem;font-weight:700;">
+            <span>تقدم المذاكرة</span>
+            <span id="progress-label">0 / 8 شباتر</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="nav-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="chapters">الشباتر (8)</button>
+      <button class="tab-btn" data-tab="signs">معرض اللافتات</button>
+      <button class="tab-btn" data-tab="flashcards">بطاقات الحفظ (26)</button>
+      <button class="tab-btn" data-tab="simulators">المحاكيات (4)</button>
+      <button class="tab-btn" data-tab="quiz">الاختبار (30 سؤال)</button>
+    </nav>
+
+    <section id="panel-chapters" class="panel active">
+      <div class="search-row">
+        <input id="chapter-search" class="search-input" type="search" placeholder="ابحث في الشباتر (مثلاً: حمض، CPR، طفاية، NFPA، ثعابين، VPN)..." />
+        <button class="btn-secondary" onclick="toggleAllChapters(true)">فتح الكل</button>
+        <button class="btn-secondary" onclick="toggleAllChapters(false)">طي الكل</button>
+      </div>
+      <div id="chapters-list"></div>
+    </section>
+
+    <section id="panel-signs" class="panel">
+      <div class="filter-row" id="sign-filters"></div>
+      <div class="signs-grid" id="signs-grid"></div>
+    </section>
+
+    <section id="panel-flashcards" class="panel">
+      <div class="fc-controls">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn-secondary" onclick="prevCard()">السابقة</button>
+          <button class="btn-primary" onclick="flipCard()">اقلب البطاقة</button>
+          <button class="btn-secondary" onclick="nextCard()">التالية</button>
+          <button class="btn-secondary" onclick="shuffleCards()">خلط عشوائي</button>
+        </div>
+        <span id="fc-counter" style="color:var(--muted);font-weight:700;">بطاقة 1 من 26</span>
+      </div>
+      <div class="flashcard-wrap">
+        <div class="flashcard" id="flashcard" onclick="flipCard()">
+          <div class="face front">
+            <div class="face-tag" id="fc-chapter">الشابتر</div>
+            <div class="face-text" id="fc-front"></div>
+          </div>
+          <div class="face back">
+            <div class="face-tag">الإجابة النموذجية</div>
+            <div class="face-text" id="fc-back"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-simulators" class="panel">
+      <div class="sim-grid">
+        <div class="sim-card">
+          <h3>1) محاكي اختيار طفاية الحريق</h3>
+          <p class="subtitle">اختر نوع الحريق لتحديد الطفاية الصحيحة وخطوات PASS:</p>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-secondary" onclick="showFireSim('A')">Class A (خشب/ورق)</button>
+            <button class="btn-secondary" onclick="showFireSim('B')">Class B (سوائل/مذيبات)</button>
+            <button class="btn-secondary" onclick="showFireSim('C')">Class C (كهرباء)</button>
+            <button class="btn-secondary" onclick="showFireSim('metal')">معادن مشتعلة</button>
+          </div>
+          <div id="fire-sim-result" class="explain" style="margin-top:14px;">اختر نوع حريق للبدء.</div>
+        </div>
+
+        <div class="sim-card">
+          <h3>2) محاكي مصفوفة NFPA 704</h3>
+          <select id="nfpa-select" class="pill-select" style="width:100%;" onchange="renderNFPA()">
+            <option value="h2so4">حمض الكبريتيك / HCl (آكل وسام)</option>
+            <option value="ethanol">إيثانول (قابل للاشتعال)</option>
+            <option value="acetone">أسيتون (شديد الاشتعال)</option>
+            <option value="naoh">هيدروكسيد الصوديوم (تفاعل مع الماء)</option>
+          </select>
+          <div class="nfpa-diamond">
+            <div class="nfpa-cell nfpa-health"><span id="nfpa-h">3</span></div>
+            <div class="nfpa-cell nfpa-fire"><span id="nfpa-f">0</span></div>
+            <div class="nfpa-cell nfpa-react"><span id="nfpa-r">2</span></div>
+            <div class="nfpa-cell nfpa-spec"><span id="nfpa-s">W</span></div>
+          </div>
+          <div id="nfpa-desc" class="explain"></div>
+        </div>
+
+        <div class="sim-card">
+          <h3>3) محاكي تخزين الكيماويات</h3>
+          <select id="storage-select" class="pill-select" style="width:100%;" onchange="renderStorage()">
+            <option value="acids">الأحماض المركزة</option>
+            <option value="solvents">المذيبات العضوية القابلة للاشتعال</option>
+            <option value="oxidizers">المواد المؤكسدة</option>
+            <option value="radioactive">المواد المشعة</option>
+          </select>
+          <div id="storage-desc" class="explain" style="margin-top:14px;"></div>
+        </div>
+
+        <div class="sim-card">
+          <h3>4) محاكي الإسعافات الأولية</h3>
+          <select id="aid-select" class="pill-select" style="width:100%;" onchange="renderAid()">
+            <option value="cpr">توقف التنفس / CPR</option>
+            <option value="choking">الاختناق (Choking)</option>
+            <option value="bleeding">نزيف خارجي شديد</option>
+            <option value="shock">الصدمة / الإغماء</option>
+          </select>
+          <div id="aid-desc" class="explain" style="margin-top:14px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-quiz" class="panel">
+      <div class="quiz-box" id="quiz-box"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="sign-modal" onclick="closeModal(event)">
+    <div class="modal">
+      <div class="sign-frame" id="modal-svg"></div>
+      <h2 id="modal-title-ar" style="margin:0 0 4px;"></h2>
+      <div id="modal-title-en" style="color:var(--muted);margin-bottom:12px;"></div>
+      <p id="modal-desc" style="text-align:right;"></p>
+      <div class="explain" id="modal-action" style="text-align:right;"></div>
+      <button class="btn-primary" onclick="document.getElementById('sign-modal').classList.remove('open')">إغلاق</button>
+    </div>
+  </div>
+
+  <script>
+    const CHAPTERS = [
+      {
+        id: 1, title: "Chapter 1: مقدمة في السلامة المعملية والمكتبية",
+        points: [
+          "المصطلحات: Hazard (مصدر ضرر محتمل)، Risk (احتمالية حدوث ضرر)، Accident (حادثة غير مخطط لها)، First Aid (رعاية مؤقتة فورية).",
+          "القواعد العامة: الإبلاغ الفوري عن المخاطر والحوادث، معرفة مخارج الطوارئ ونقاط التجمع، استخدام المعدات في غرضها فقط.",
+          "معدات الوقاية (PPE): نظارات/قناع وجه، كمامات تنفس، قفازات مناسبة غير ممزقة، بالطو مغلق ومقاسه مضبوط، أحذية مغطاة بالكامل.",
+          "التصرف عند حادثة: الهدوء ← التحكم في المصدر (كهرباء/غاز) ← الإنقاذ والإسعاف ← طلب المساعدة ← العزل والتنظيف ← الأدلة والشهود."
+        ]
+      },
+      {
+        id: 2, title: "Chapter 2: السلامة في معامل الكيمياء ورموز الخطورة",
+        points: [
+          "التسخين: استخدام حمام مائي للسوائل القابلة للاشتعال، عدم توجيه أنبوب الاختبار نحو الأشخاص، إضافة الحمض للماء ببطء (أبدًا العكس).",
+          "الملصقات (Labels) و MSDS: اسم المادة، التركيز، التاريخ، المخاطر، و16 قسمًا في ورقة بيانات السلامة (MSDS).",
+          "فئات الخطورة (1–8): متفجرات، غازات، سوائل مشتعلة، مواد صلبة مشتعلة، مؤكسدات، سامة/معدية، مشعة، آكلة.",
+          "التخزين والنفايات: فصل الأحماض عن القواعد ووضعها على أرفف سفلية، منع سكب المواد الخطرة في الأحواض، جمع الزجاج المكسور في صناديق مخصصة."
+        ]
+      },
+      {
+        id: 3, title: "Chapter 3: الميكروبيولوجي، الكيمياء الحيوية، والحيوان",
+        points: [
+          "انسكاب مزارع ميكروبية حية: إبلاغ المشرف ← سكب مطهر كافٍ ← التنظيف ← غسل اليدين جيدًا.",
+          "التعقيم: الزجاجيات الملوثة تُعقم بالحرارة العالية أو المطهرات؛ البلاستيك يُعقم بالمطهرات فقط.",
+          "حيوانات التجارب والسامة: أقفاص محكمة في غرفة مخصصة بمفتاح واحد، استخدام عصا إمساك للثعابين، ونظارات واقية ضد الكوبرا."
+        ]
+      },
+      {
+        id: 4, title: "Chapter 4: السلامة في معامل الفيزياء والكهرباء",
+        points: [
+          "عدم تحميل الدوائر أو المشتركات فوق طاقتها، وعدم استبدال فيشة ثلاثية بمحول ثنائي.",
+          "فصل التيار فورًا عند وجود حرارة غير طبيعية في الأسلاك أو المقابس، وتجنب العمل قرب الماء.",
+          "المخاطر الرئيسية: صدمة كهربائية، تلف الأجهزة، حريق، وإصابات السقوط بسبب الأسلاك."
+        ]
+      },
+      {
+        id: 5, title: "Chapter 5: الحماية من الحرائق والطوارئ",
+        points: [
+          "مثلث الحريق: حرارة + وقود + أكسجين.",
+          "تصنيف الطفايات: A (خشب/ورق/قماش)، B (سوائل قابلة للاشتعال)، C (كهرباء). صندوق الرمل للمعادن المشتعلة.",
+          "طريقة الاستخدام: سحب المسمار ← التوجيه للقاعدة ← الضغط ← الكنس يمينًا ويسارًا.",
+          "الإخلاء: عبر السلالم فقط (ممنوع المصاعد نهائيًا) وعدم العودة قبل السماح الرسمي."
+        ]
+      },
+      {
+        id: 6, title: "Chapter 6: الإسعافات الأولية (First Aid)",
+        points: [
+          "الصدمة/الإغماء: الاستلقاء على الظهر، رفع الرجلين ~30 سم، إمالة الرأس للجانب، والتأكد من خلو الفم.",
+          "الإنعاش القلبي الرئوي (CPR): ترتيب C-A-B (30 ضغطة صدرية ← فتح مجرى الهواء ← نفسان إنقاذ).",
+          "الاختناق: 5 ضربات بين لوحي الكتف ثم مناورة هيمليك (ضغطات للداخل وللأعلى فوق السرة).",
+          "النزيف الخارجي: ضغط مباشر + رفع العضو، عدم إزالة الضمادة الأولى بل إضافة فوقها، والـ Tourniquet للنزيف الشديد بالأطراف فقط (فك دقيقة كل 30 دقيقة)."
+        ]
+      },
+      {
+        id: 7, title: "Chapter 7: السلامة البيئية",
+        points: [
+          "فصل النفايات في حاويات واضحة وإعادة التدوير (زجاج، ورق، بلاستيك، معادن، إلكترونيات).",
+          "تعديل/معادلة الأحماض القوية قبل التخلص، وجمع المذيبات العضوية في عبوات محكمة.",
+          "تشغيل شفاطات الغازات، توفير أطقم معالجة الانسكابات، وترشيد استهلاك الطاقة والمياه."
+        ]
+      },
+      {
+        id: 8, title: "Chapter 8: السلامة الرقمية (Digital Safety)",
+        points: [
+          "كلمات مرور قوية ومتغيرة دوريًا، وعدم حفظ الملفات الحساسة على أجهزة مشتركة دون حماية.",
+          "نسخ احتياطي أسبوعي للأبحاث مع نسخ سحابية مشفرة.",
+          "تحديث مضاد الفيروسات وتفعيل الجدار الناري، استخدام VPN على الشبكات العامة، وتجنب الروابط المجهولة."
+        ]
+      }
+    ];
+
+    const SIGNS = [
+      { cat: "prohibition", label: "منع (أحمر)", ar: "ممنوع التدخين", en: "No Smoking", desc: "يُمنع التدخين تمامًا داخل المعمل لوجود أبخرة ومواد قابلة للاشتعال.", action: "أطفئ السجائر وابتعد عن منطقة المعمل.", svg: `<svg viewBox="0 0 120 120" width="110" height="110"><circle cx="60" cy="60" r="50" fill="#fff" stroke="#dc2626" stroke-width="10"/><line x1="25" y1="25" x2="95" y2="95" stroke="#dc2626" stroke-width="10"/><rect x="28" y="64" width="46" height="12" rx="2" fill="#111827"/><path d="M78 62 Q86 50 78 40 Q72 30 82 20" fill="none" stroke="#334155" stroke-width="5" stroke-linecap="round"/></svg>` },
+      { cat: "prohibition", label: "منع (أحمر)", ar: "ممنوع الأكل والشرب", en: "No Food or Drink", desc: "يُمنع إدخال الطعام أو الشراب لتجنب التسمم والعدوى.", action: "اترك الطعام والمشروبات خارج المعمل.", svg: `<svg viewBox="0 0 120 120" width="110" height="110"><circle cx="60" cy="60" r="50" fill="#fff" stroke="#dc2626" stroke-width="10"/><line x1="25" y1="25" x2="95" y2="95" stroke="#dc2626" stroke-width="10"/><rect x="34" y="42" width="18" height="36" rx="3" fill="#0284c7"/><path d="M62 76 Q78 76 82 54 L62 54 Z" fill="#d97706"/></svg>` },
+      { cat: "prohibition", label: "منع (أحمر)", ar: "ممنوع استعمال المصعد", en: "No Elevators in Fire", desc: "يُمنع استخدام المصاعد أثناء الحرائق أو الطوارئ.", action: "استخدم السلالم ومخارج الطوارئ فقط.", svg: `<svg viewBox="0 0 120 120" width="110" height="110"><circle cx="60" cy="60" r="50" fill="#fff" stroke="#dc2626" stroke-width="10"/><rect x="42" y="34" width="36" height="52" rx="4" fill="none" stroke="#111827" stroke-width="5"/><polygon points="60,42 52,54 68,54" fill="#111827"/><polygon points="60,78 52,66 68,66" fill="#111827"/><line x1="25" y1="25" x2="95" y2="95" stroke="#dc2626" stroke-width="10"/></svg>` },
+      { cat: "mandatory", label: "إلزامي (أزرق)", ar: "ارتداء النظارات الواقية", en: "Wear Eye Protection", desc: "يجب ارتداء نظارات تغطي العين بالكامل أثناء التجارب.", action: "البس Goggles قبل بدء العمل.", svg: `<svg viewBox="0 0 120 120" width="110" height="110"><circle cx="60" cy="60" r="54" fill="#2563eb"/><rect x="22" y="44" width="30" height="24" rx="8" fill="#fff"/><rect x="68" y="44" width="30" height="24" rx="8" fill="#fff"/><line x1="52" y1="54" x2="68" y2="54" stroke="#fff" stroke-width="7"/></svg>` },
+      { cat: "mandatory", label: "إلزامي (أزرق)", ar: "ارتداء القفازات", en: "Wear Gloves", desc: "حماية اليدين من المواد الكيميائية والبيولوجية.", action: "اختر قفازات مناسبة وخالية من التمزق.", svg: `<svg viewBox="0 0 120 120" width="110" height="110"><circle cx="60" cy="60" r="54" fill="#2563eb"/><path d="M40 94 L38 52 Q38 46 44 46 L46 66 L48 34 Q48 28 54 28 L56 62 L60 26 Q60 20 66 20 L68 62 L72 34 Q72 28 78 28 L78 72 L86 58 Q91 54 94 60 L82 94 Z" fill="#fff"/></svg>` },
+      { cat: "safe", label: "إرشاد (أخضر)", ar: "مخرج الطوارئ", en: "Emergency Exit", desc: "يحدد أقرب مسار آمن للخروج وقت الطوارئ.", action: "اتجه نحو الباب بهدوء دون تدافع.", svg: `<svg viewBox="0 0 120 120" width="110" height="110"><rect x="10" y="10" width="100" height="100" rx="12" fill="#16a34a"/><rect x="24" y="22" width="44" height="76" rx="4" fill="none" stroke="#fff" stroke-width="5"/><circle cx="78" cy="36" r="7" fill="#fff"/><path d="M74 48 L60 64 L44 64 M74 48 L80 74 L94 88 M74 58 L64 88" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></svg>` },
+      { cat: "safe", label: "إرشاد (أخضر)", ar: "نقطة التجمع", en: "Assembly Point", desc: "المكان الآمن لتجمع الأفراد بعد الإخلاء للتأكد من سلامة الجميع.", action: "ابقَ في نقطة التجمع حتى يُسمح بالعودة.", svg: `<svg viewBox="0 0 120 120" width="110" height="110"><rect x="10" y="10" width="100" height="100" rx="12" fill="#16a34a"/><circle cx="60" cy="44" r="9" fill="#fff"/><path d="M40 88 Q40 62 60 62 Q80 62 80 88 Z" fill="#fff"/><path d="M24 24 L38 38 M96 24 L82 38 M24 96 L38 82 M96 96 L82 82" stroke="#fff" stroke-width="6" stroke-linecap="round"/></svg>` },
+      { cat: "ghs", label: "GHS / خطر", ar: "قابل للاشتعال", en: "Flammable", desc: "مواد تشتعل بسهولة عند وجود لهب أو شرارة أو حرارة.", action: "أبعدها عن اللهب واستخدم حمامًا مائيًا للتسخين.", svg: `<svg viewBox="0 0 120 120" width="110" height="110"><polygon points="60,8 112,60 60,112 8,60" fill="#fee2e2" stroke="#dc2626" stroke-width="8"/><path d="M60 28 C72 44 76 58 68 72 C76 68 80 60 80 54 C88 68 82 86 60 92 C38 86 32 68 42 52 C44 62 48 66 52 68 C46 54 50 40 60 28 Z" fill="#111827"/></svg>` },
+      { cat: "ghs", label: "GHS / خطر", ar: "مادة آكلة / مسببة للتآكل", en: "Corrosive", desc: "تسبب تلفًا شديدًا للجلد والعين والمعادن.", action: "ارتدِ قفازات ونظارات، واغسل بالماء 15 دقيقة عند التلامس.", svg: `<svg viewBox="0 0 120 120" width="110" height="110"><polygon points="60,8 112,60 60,112 8,60" fill="#fef9c3" stroke="#ca8a04" stroke-width="8"/><path d="M26 78 L94 78 L94 90 L26 90 Z" fill="#111827"/><path d="M36 34 L54 44 L48 54 L30 44 Z" fill="#111827"/><path d="M84 34 L66 44 L72 54 L90 44 Z" fill="#111827"/><circle cx="52" cy="60" r="4" fill="#dc2626"/><circle cx="68" cy="60" r="4" fill="#dc2626"/></svg>` },
+      { cat: "ghs", label: "GHS / خطر", ar: "سام / خطر مميت", en: "Toxic / Poison", desc: "تسبب ضررًا جسيمًا أو وفاة عند الاستنشاق أو البلع أو الامتصاص.", action: "اعمل داخل شفاط الغازات وارتدِ معدات الحماية.", svg: `<svg viewBox="0 0 120 120" width="110" height="110"><polygon points="60,8 112,60 60,112 8,60" fill="#fff" stroke="#111827" stroke-width="8"/><circle cx="60" cy="48" r="16" fill="#111827"/><rect x="52" y="60" width="16" height="12" fill="#111827"/><line x1="36" y1="74" x2="84" y2="92" stroke="#111827" stroke-width="7" stroke-linecap="round"/><line x1="84" y1="74" x2="36" y2="92" stroke="#111827" stroke-width="7" stroke-linecap="round"/></svg>` },
+      { cat: "ghs", label: "GHS / خطر", ar: "مادة مشعة", en: "Radioactive", desc: "تصدر إشعاعات مؤينة تتطلب تدريعًا ومراقبة.", action: "احفظها في حاويات رصاصية وتابع بأجهزة الكشف.", svg: `<svg viewBox="0 0 120 120" width="110" height="110"><polygon points="60,8 112,60 60,112 8,60" fill="#fef08a" stroke="#111827" stroke-width="8"/><circle cx="60" cy="60" r="9" fill="#111827"/><path d="M60 48 L44 24 A42 42 0 0 1 76 24 Z" fill="#111827"/><path d="M70 66 L98 76 A42 42 0 0 1 82 96 Z" fill="#111827"/><path d="M50 66 L38 96 A42 42 0 0 1 22 76 Z" fill="#111827"/></svg>` }
+    ];
+
+    const FLASHCARDS = [
+      ["Ch 1", "ما الفرق بين Hazard و Risk؟", "Hazard مصدر محتمل للضرر، وRisk هو احتمالية حدوث الضرر في ظروف معينة."],
+      ["Ch 1", "ما الخطوة الأولى عند وقوع حادثة في المعمل؟", "البقاء هادئًا وتجنب الذعر، ثم التحكم في مصدر الخطر."],
+      ["Ch 1", "ما خطأ شائع في ارتداء القفازات؟", "ارتداء قفازات ممزقة أو غير مناسبة المقاس (واسعة أو ضيقة جدًا)."],
+      ["Ch 2", "كيف نخفف حمضًا مركزًا بالماء؟", "نضيف الحمض ببطء إلى الماء — أبدًا لا نضيف الماء إلى الحمض."],
+      ["Ch 2", "لماذا نستخدم حمامًا مائيًا للسوائل القابلة للاشتعال؟", "لتجنب الاشتعال المباشر الناتج عن اللهب المكشوف."],
+      ["Ch 2", "ما ألوان مصفوفة NFPA 704؟", "أزرق (صحة)، أحمر (اشتعال)، أصفر (نشاط/تفاعل)، أبيض (إشعارات خاصة)."],
+      ["Ch 2", "أين تُخزن الأحماض بالنسبة للقواعد؟", "منفصلة عن القواعد وعلى أرفف سفلية."],
+      ["Ch 2", "ما مدة غسل العين أو الجلد عند التلامس في MSDS؟", "شطف فوري بماء وفير لمدة 15 دقيقة على الأقل."],
+      ["Ch 3", "كيف تُعقم الزجاجيات الملوثة ميكروبيًا؟", "بالحرارة العالية أو المطهرات (أما البلاستيك فبالمطهرات فقط)."],
+      ["Ch 3", "ما أول إجراء عند انسكاب مزارع ميكروبية حية؟", "إبلاغ المشرف وسكب كمية كافية من المطهر على المنطقة."],
+      ["Ch 4", "هل يجوز استبدال فيشة ثلاثية بمحول ثنائي؟", "لا، يُمنع ذلك للحفاظ على التأريض والحماية من الصدمات."],
+      ["Ch 5", "ما عناصر مثلث الحريق؟", "الحرارة، الوقود، والأكسجين."],
+      ["Ch 5", "ما طفاية حريق Class A؟", "الماء (للخشب والورق والقماش)."],
+      ["Ch 5", "ما طفاية حريق Class C؟", "البودرة الجافة أو ثاني أكسيد الكربون (CO2)."],
+      ["Ch 5", "ما وسيلة إطفاء المعادن المشتعلة؟", "صندوق الرمل (Sand Box) أو الطفايات المخصصة للمعادن."],
+      ["Ch 5", "هل يُستخدم المصعد أثناء الحريق؟", "ممنوع تمامًا؛ الإخلاء عبر السلالم فقط."],
+      ["Ch 6", "ما ترتيب CPR الأساسي؟", "C (ضغطات صدرية) ← A (فتح مجرى الهواء) ← B (نفسان إنقاذ)."],
+      ["Ch 6", "ما خطوات التعامل مع الاختناق الشديد؟", "5 ضربات بين لوحي الكتف ثم مناورة هيمليك."],
+      ["Ch 6", "ما وضعية المصاب في حالة الصدمة/الإغماء؟", "الاستلقاء على الظهر ورفع الرجلين ~30 سم مع إمالة الرأس للجانب."],
+      ["Ch 6", "إذا لم يتوقف النزيف بعد الضمادة الأولى؟", "لا ننزعها؛ نضع ضمادة أخرى فوقها."],
+      ["Ch 6", "متى يُستخدم Tourniquet وكيف يُدار؟", "للنزيف الشديد بالأطراف فقط، مع فكه دقيقة كل 30 دقيقة."],
+      ["Ch 7", "ماذا نفعل بالأحماض القوية قبل التخلص منها؟", "معادلتها (Neutralization) والتخلص منها وفق إرشادات النفايات."],
+      ["Ch 8", "ما دورية النسخ الاحتياطي للأبحاث؟", "أسبوعيًا مع نسخ سحابية مشفرة."],
+      ["Ch 8", "ماذا نستخدم على الشبكات العامة؟", "شبكة افتراضية خاصة (VPN) وتجنب الروابط المجهولة."],
+      ["Ch 2", "ما هو MSDS؟", "ورقة بيانات سلامة المواد وتضم 16 قسمًا."],
+      ["Ch 1", "ما تعريف First Aid؟", "رعاية فورية مؤقتة للمصاب لحين وصول الرعاية الطبية المتخصصة."]
+    ];
+
+    const QUIZ = [
+      { q: "أي عبارة تصف الـ Risk بدقة؟", o: ["مصدر الضرر نفسه", "احتمالية حدوث ضرر في ظروف معينة", "صندوق الإسعافات"], a: 1, exp: "الـ Hazard هو المصدر، والـ Risk هو احتمالية الضرر." },
+      { q: "عند تخفيف حمض مركز بالماء يجب:", o: ["إضافة الماء للحمض بسرعة", "إضافة الحمض ببطء إلى الماء", "تسخين الحمض أولًا"], a: 1, exp: "إضافة الحمض إلى الماء تمنع التناثر والغليان العنيف." },
+      { q: "لون إشارات المنع (Prohibition) هو:", o: ["الأزرق", "الأخضر", "الأحمر"], a: 2, exp: "الأحمر يدل على المنع." },
+      { q: "لون إشارات الإرشاد والمخارج هو:", o: ["الأخضر", "الأصفر", "الأحمر"], a: 0, exp: "الأخضر يدل على السلامة والإرشاد." },
+      { q: "في مصفوفة NFPA يمثل اللون الأصفر:", o: ["الصحة", "الاشتعال", "النشاط/التفاعل"], a: 2, exp: "الأصفر = Reactivity." },
+      { q: "تُستخدم طفاية الماء أساسًا لحرائق:", o: ["Class A", "Class C", "المعادن"], a: 0, exp: "Class A تشمل الخشب والورق والقماش." },
+      { q: "لحرائق الأجهزة الكهربائية يُفضل:", o: ["الماء", "CO2 أو بودرة جافة", "الزيت"], a: 1, exp: "لتجنب التوصيل الكهربائي." },
+      { q: "ترتيب CPR المذكور في المنهج هو:", o: ["A-B-C", "C-A-B", "B-C-A"], a: 1, exp: "الضغطات الصدرية ثم مجرى الهواء ثم التنفس." },
+      { q: "في حالة الاختناق بعد 5 ضربات بين الكتفين نلجأ إلى:", o: ["مناورة هيمليك", "رفع القدمين", "كمادات باردة"], a: 0, exp: "مناورة هيمليك لدفع الجسم العالق." },
+      { q: "إذا تشبعت الضمادة الأولى بالدم أثناء النزيف:", o: ["نزيلها فورًا", "نضيف ضمادة أخرى فوقها", "نغسل الجرح بالخل"], a: 1, exp: "إزالة الأولى قد تجدد النزيف." },
+      { q: "يُستخدم Tourniquet في:", o: ["الجروح السطحية", "النزيف الشديد بالأطراف فقط", "الرعاف"], a: 1, exp: "مع فكه دقيقة كل 30 دقيقة." },
+      { q: "تُخزن المواد المشعة في:", o: ["أكياس ورقية", "حاويات رصاصية محمية", "ثلاجة منزلية"], a: 1, exp: "لتقليل التعرض الإشعاعي." },
+      { q: "يجب تخزين الأحماض والقواعد:", o: ["معًا على نفس الرف", "منفصلين والأحماض أسفل", "فوق الخزائن"], a: 1, exp: "لتجنب التفاعلات الخطرة والانسكاب." },
+      { q: "تعقيم الأدوات البلاستيكية الملوثة يكون بـ:", o: ["المطهرات فقط", "اللهب المباشر", "الماء الساخن فقط"], a: 0, exp: "البلاستيك يتلف بالحرارة العالية." },
+      { q: "المدة المذكورة لشطف العين/الجلد في MSDS هي:", o: ["5 دقائق", "15 دقيقة على الأقل", "دقيقة واحدة"], a: 1, exp: "الشطف المستمر يقلل الضرر." },
+      { q: "أثناء الحريق يُمنع استخدام:", o: ["السلالم", "المصاعد", "مخارج الطوارئ"], a: 1, exp: "المصاعد قد تتعطل أو تحبس الأفراد." },
+      { q: "في حالة الصدمة نرفع الرجلين حوالي:", o: ["10 سم", "30 سم", "90 سم"], a: 1, exp: "لمساعدة التدفق الدموي." },
+      { q: "صندوق الرمل يُستخدم لإطفاء:", o: ["المعادن المشتعلة", "الأوراق", "الستائر"], a: 0, exp: "مذكور في Chapter 1 و5." },
+      { q: "أول خطوة عند انسكاب مزارع ميكروبية حية:", o: ["إبلاغ المشرف", "الكنس الجاف", "تجاهله"], a: 0, exp: "ثم التعقيم بمطهر مناسب." },
+      { q: "النسخ الاحتياطي للأبحاث يُنصح به:", o: ["مرة كل سنة", "أسبوعيًا", "لا حاجة له"], a: 1, exp: "مع نسخ سحابية مشفرة." },
+      { q: "على الشبكات العامة يُفضل استخدام:", o: ["VPN", "تعطيل الجدار الناري", "مشاركة كلمة المرور"], a: 0, exp: "لحماية الاتصال." },
+      { q: "عدد أقسام ورقة بيانات السلامة MSDS هو:", o: ["10", "16", "6"], a: 1, exp: "من الهوية حتى المعلومات التكميلية." },
+      { q: "عند تسخين سائل قابل للاشتعال نستخدم:", o: ["حمامًا مائيًا", "لهبًا مباشرًا", "فرنًا مغلقًا"], a: 0, exp: "لتقليل خطر الاشتعال." },
+      { q: "الزجاج المكسور يُجمع في:", o: ["سلة ورق", "صناديق مخصصة مبطنة", "الحوض"], a: 1, exp: "لتفادي الجروح." },
+      { q: "عند شم مادة كيميائية في المعمل:", o: ["نستنشق مباشرة", "لا نضعها تحت الأنف مباشرة", "نتذوقها أولًا"], a: 1, exp: "يُمنع الاستنشاق المباشر أو التذوق." },
+      { q: "في معامل الفيزياء يُمنع:", o: ["استبدال الفيشة الثلاثية بثنائية", "تنظيم الأسلاك", "فصل الكهرباء عند السخونة"], a: 0, exp: "الحفاظ على التأريض ضروري." },
+      { q: "إشارة اللون الأزرق تعني:", o: ["إلزامي (Must do)", "ممنوع", "خطر بيئي"], a: 0, exp: "مثل ارتداء PPE." },
+      { q: "إعادة تدوير الورق تكون بـ:", o: ["الطباعة على وجه واحد", "الطباعة على الوجهين", "حرقه"], a: 1, exp: "لتقليل الهدر البيئي." },
+      { q: "من شروط المسعف الجيد:", o: ["الذعر", "الهدوء وسرعة التقدير", "تجاهل سلامته"], a: 1, exp: "سلامة المسعف أولًا." },
+      { q: "التصرف الصحيح عند وجود حرارة غير طبيعية في سلك:", o: ["فصل الطاقة فورًا", "زيادة الجهد", "لمسه بيد مبللة"], a: 0, exp: "لمنع الحريق والصدمة." }
+    ];
+
+    const DONE_KEY = "safety_done_chapters_v1";
+    let doneChapters = JSON.parse(localStorage.getItem(DONE_KEY) || "[]");
+    let fcIndex = 0, fcOrder = FLASHCARDS.map((_, i) => i);
+    let qIndex = 0, qScore = 0, qAnswered = false;
+
+    function updateProgress() {
+      const count = doneChapters.length;
+      document.getElementById("progress-label").textContent = `${count} / ${CHAPTERS.length} شباتر`;
+      document.getElementById("progress-fill").style.width = `${(count / CHAPTERS.length) * 100}%`;
+    }
+
+    function renderChapters(filter = "") {
+      const q = filter.trim().toLowerCase();
+      const wrap = document.getElementById("chapters-list");
+      const items = CHAPTERS.filter(c => !q || c.title.toLowerCase().includes(q) || c.points.some(p => p.toLowerCase().includes(q)));
+      wrap.innerHTML = items.map(c => {
+        const isDone = doneChapters.includes(c.id);
+        return `
+          <div class="chapter-card open" id="ch-${c.id}">
+            <button class="chapter-head" onclick="document.getElementById('ch-${c.id}').classList.toggle('open')">
+              <span>${c.title}</span>
+              <span>${isDone ? "✅ مكتمل" : "▼"}</span>
+            </button>
+            <div class="chapter-body">
+              <ul>${c.points.map(p => `<li>${p}</li>`).join("")}</ul>
+              <button class="done-toggle ${isDone ? "done" : ""}" onclick="toggleDone(${c.id})">
+                ${isDone ? "تمت مراجعة الشابتر" : "تحديد الشابتر كمراجع"}
+              </button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function toggleDone(id) {
+      if (doneChapters.includes(id)) doneChapters = doneChapters.filter(x => x !== id);
+      else doneChapters.push(id);
+      localStorage.setItem(DONE_KEY, JSON.stringify(doneChapters));
+      updateProgress();
+      renderChapters(document.getElementById("chapter-search").value);
+    }
+
+    function toggleAllChapters(open) {
+      document.querySelectorAll(".chapter-card").forEach(el => el.classList.toggle("open", open));
+    }
+
+    function renderSigns(cat = "all") {
+      const cats = [
+        ["all", "الكل"],
+        ["prohibition", "المنع (أحمر)"],
+        ["mandatory", "الإلزام (أزرق)"],
+        ["safe", "الإرشاد (أخضر)"],
+        ["ghs", "رموز GHS"]
+      ];
+      document.getElementById("sign-filters").innerHTML = cats.map(([k, lbl]) =>
+        `<button class="tab-btn ${cat === k ? "active" : ""}" onclick="renderSigns('${k}')">${lbl}</button>`
+      ).join("");
+      const list = cat === "all" ? SIGNS : SIGNS.filter(s => s.cat === cat);
+      document.getElementById("signs-grid").innerHTML = list.map((s, idx) => `
+        <div class="sign-card" onclick="openSignModal('${s.ar.replace(/'/g, "\'")}')">
+          <div class="sign-frame">${s.svg}</div>
+          <div class="sign-title-ar">${s.ar}</div>
+          <div class="sign-title-en">${s.en}</div>
+          <span class="badge">${s.label}</span>
+        </div>`).join("");
+    }
+
+    function openSignModal(arName) {
+      const s = SIGNS.find(x => x.ar === arName);
+      if (!s) return;
+      document.getElementById("modal-svg").innerHTML = s.svg;
+      document.getElementById("modal-title-ar").textContent = s.ar;
+      document.getElementById("modal-title-en").textContent = `${s.en} — ${s.label}`;
+      document.getElementById("modal-desc").textContent = s.desc;
+      document.getElementById("modal-action").textContent = "الإجراء المطلوب: " + s.action;
+      document.getElementById("sign-modal").classList.add("open");
+    }
+
+    function closeModal(e) {
+      if (e.target.id === "sign-modal") e.currentTarget.classList.remove("open");
+    }
+
+    function renderFlashcard() {
+      const [ch, front, back] = FLASHCARDS[fcOrder[fcIndex]];
+      document.getElementById("fc-chapter").textContent = ch;
+      document.getElementById("fc-front").textContent = front;
+      document.getElementById("fc-back").textContent = back;
+      document.getElementById("fc-counter").textContent = `بطاقة ${fcIndex + 1} من ${FLASHCARDS.length}`;
+      document.getElementById("flashcard").classList.remove("flipped");
+    }
+    function flipCard() { document.getElementById("flashcard").classList.toggle("flipped"); }
+    function nextCard() { fcIndex = (fcIndex + 1) % FLASHCARDS.length; renderFlashcard(); }
+    function prevCard() { fcIndex = (fcIndex - 1 + FLASHCARDS.length) % FLASHCARDS.length; renderFlashcard(); }
+    function shuffleCards() {
+      fcOrder.sort(() => Math.random() - 0.5);
+      fcIndex = 0;
+      renderFlashcard();
+    }
+
+    function showFireSim(type) {
+      const map = {
+        A: "Class A (خشب/ورق/قماش): استخدم طفاية الماء أو ABC. خطوات PASS: اسحب المسمار، وجّه للقاعدة، اضغط، واكنس.",
+        B: "Class B (سوائل/مذيبات): استخدم الرغوة أو البودرة الجافة أو CO2. لا تستخدم الماء لنشر اللهب.",
+        C: "Class C (كهرباء): افصل التيار إن أمكن، واستخدم CO2 أو البودرة الجافة غير الموصلة.",
+        metal: "المعادن المشتعلة: استخدم صندوق الرمل (Sand Box) أو الطفايات المخصصة للمعادن؛ تجنب الماء."
+      };
+      document.getElementById("fire-sim-result").textContent = map[type];
+    }
+
+    function renderNFPA() {
+      const v = document.getElementById("nfpa-select").value;
+      const data = {
+        h2so4: [3, 0, 2, "W", "خطورة صحية عالية (آكل/سام)، غير قابل للاشتعال، تفاعل متوسط/مائي."],
+        ethanol: [2, 3, 0, "-", "سائل قابل للاشتعال بدرجة عالية، تهيج متوسط."],
+        acetone: [1, 3, 0, "-", "شديد التطاير والاشتعال، يُحفظ بعيدًا عن اللهب."],
+        naoh: [3, 0, 1, "W", "آكل بشدة للجلد والعين، يتفاعل مع الماء مولدًا حرارة."]
+      }[v];
+      document.getElementById("nfpa-h").textContent = data[0];
+      document.getElementById("nfpa-f").textContent = data[1];
+      document.getElementById("nfpa-r").textContent = data[2];
+      document.getElementById("nfpa-s").textContent = data[3];
+      document.getElementById("nfpa-desc").textContent = data[4];
+    }
+
+    function renderStorage() {
+      const map = {
+        acids: "تُخزن منفصلة عن القواعد وعلى أرفف سفلية مقاومة للتآكل مع تهوية جيدة.",
+        solvents: "تُحفظ في خزائن مخصصة بعيدًا عن الشرر واللهب المباشر وأشعة الشمس.",
+        oxidizers: "تُبعد عن المواد العضوية والخشب والورق لأنها تزيد شدة الاحتراق.",
+        radioactive: "تُحفظ في حاويات رصاصية محكمة وتُراقب بأجهزة كشف الإشعاع."
+      };
+      document.getElementById("storage-desc").textContent = map[document.getElementById("storage-select").value];
+    }
+
+    function renderAid() {
+      const map = {
+        cpr: "ابدأ بالضغطات الصدرية (30 ضغطة) ثم فتح مجرى الهواء ثم نفسان إنقاذ (C-A-B) حتى وصول الإسعاف.",
+        choking: "إذا كان قادرًا على السعال شجعه؛ وإلا 5 ضربات بين الكتفين ثم مناورة هيمليك.",
+        bleeding: "ارتدِ قفازات، اضغط بضمادة نظيفة، ارفع العضو، ولا تنزع الضمادة الأولى بل أضف فوقها.",
+        shock: "استلقاء على الظهر، رفع الرجلين ~30 سم، إمالة الرأس للجانب، والتأكد من خلو الفم."
+      };
+      document.getElementById("aid-desc").textContent = map[document.getElementById("aid-select").value];
+    }
+
+    function renderQuiz() {
+      const box = document.getElementById("quiz-box");
+      if (qIndex >= QUIZ.length) {
+        const pct = Math.round((qScore / QUIZ.length) * 100);
+        box.innerHTML = `
+          <h2>انتهى الاختبار!</h2>
+          <p style="font-size:1.2rem;">نتيجتك: <strong>${qScore} / ${QUIZ.length}</strong> (${pct}%)</p>
+          <button class="btn-primary" onclick="restartQuiz()">إعادة الاختبار</button>`;
+        return;
+      }
+      const item = QUIZ[qIndex];
+      box.innerHTML = `
+        <div style="display:flex;justify-content:space-between;color:var(--muted);font-weight:700;">
+          <span>سؤال ${qIndex + 1} من ${QUIZ.length}</span>
+          <span>الدرجة: ${qScore}</span>
+        </div>
+        <h3 style="margin:12px 0;">${item.q}</h3>
+        <div class="opts">
+          ${item.o.map((opt, i) => `<button class="opt-btn" onclick="answerQuiz(${i}, this)">${opt}</button>`).join("")}
+        </div>
+        <div id="quiz-feedback"></div>`;
+    }
+
+    function answerQuiz(i, btn) {
+      if (qAnswered) return;
+      qAnswered = true;
+      const item = QUIZ[qIndex];
+      const btns = document.querySelectorAll(".opt-btn");
+      btns[item.a].classList.add("correct");
+      if (i === item.a) qScore++;
+      else btn.classList.add("wrong");
+      document.getElementById("quiz-feedback").innerHTML = `
+        <div class="explain">${item.exp}</div>
+        <button class="btn-primary" onclick="qIndex++;qAnswered=false;renderQuiz();">${qIndex === QUIZ.length - 1 ? "عرض النتيجة" : "السؤال التالي"}</button>`;
+    }
+
+    function restartQuiz() { qIndex = 0; qScore = 0; qAnswered = false; renderQuiz(); }
+
+    document.querySelectorAll(".tab-btn[data-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn[data-tab]").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.getElementById("chapter-search").addEventListener("input", e => renderChapters(e.target.value));
+
+    updateProgress();
+    renderChapters();
+    renderSigns("all");
+    renderFlashcard();
+    renderNFPA();
+    renderStorage();
+    renderAid();
+    renderQuiz();
+  </script>
+</body>
+</html>
